@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simpsons Episode Finder - Find Your Birth Episode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="date"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .episode-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .episode-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .episode-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .episode-synopsis {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .episode-image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .date-difference {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎭 Simpsons Episode Finder</h1>
+        <p class="subtitle">Discover which Simpsons episode aired closest to your birth date!</p>
+
+        <div class="input-section">
+            <label for="birthdate">Enter your date of birth:</label>
+            <div class="input-group">
+                <input type="date" id="birthdate" max="" required>
+                <button onclick="findEpisode()" id="findBtn">Find Episode</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading episodes...</p>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="episode-result"></div>
+    </div>
+
+    <script>
+        // Set max date to today
+        document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
+
+        let allEpisodes = [];
+        let episodesLoaded = false;
+
+        // Load all episodes on page load
+        async function loadAllEpisodes() {
+            console.log('[loadAllEpisodes] Starting to load episodes...');
+            console.log('[loadAllEpisodes] episodesLoaded:', episodesLoaded);
+            console.log('[loadAllEpisodes] allEpisodes.length:', allEpisodes.length);
+
+            if (episodesLoaded) {
+                console.log('[loadAllEpisodes] Episodes already loaded, returning cached episodes');
+                return allEpisodes;
+            }
+
+            try {
+                const loadingDiv = document.getElementById('loading');
+                const errorDiv = document.getElementById('error');
+                errorDiv.style.display = 'none';
+                loadingDiv.style.display = 'block';
+
+                allEpisodes = [];
+                let page = 1;
+                let hasMore = true;
+
+                // Fetch all pages of episodes
+                while (hasMore) {
+                    const url = `https://thesimpsonsapi.com/api/episodes?page=${page}`;
+                    console.log(`[loadAllEpisodes] Fetching page ${page} from: ${url}`);
+
+                    const response = await fetch(url);
+                    console.log(`[loadAllEpisodes] Response status: ${response.status} ${response.statusText}`);
+                    console.log(`[loadAllEpisodes] Response headers:`, Object.fromEntries(response.headers.entries()));
+
+                    if (!response.ok) {
+                        console.error(`[loadAllEpisodes] HTTP error! status: ${response.status}`);
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    console.log(`[loadAllEpisodes] Page ${page} response type:`, typeof data);
+                    console.log(`[loadAllEpisodes] Page ${page} full response:`, data);
+                    console.log(`[loadAllEpisodes] Page ${page} has results:`, !!data?.results);
+                    console.log(`[loadAllEpisodes] Page ${page} results is array:`, Array.isArray(data?.results));
+                    console.log(`[loadAllEpisodes] Page ${page} results length:`, data?.results?.length);
+                    console.log(`[loadAllEpisodes] Page ${page} has next:`, !!data?.next);
+
+                    // Handle paginated response structure: { count, next, prev, pages, results: [...] }
+                    if (data && data.results && Array.isArray(data.results) && data.results.length > 0) {
+                        console.log(`[loadAllEpisodes] Page ${page} - Adding ${data.results.length} episodes`);
+                        console.log(`[loadAllEpisodes] Sample episode from page ${page}:`, data.results[0]);
+                        allEpisodes = allEpisodes.concat(data.results);
+                        console.log(`[loadAllEpisodes] Total episodes so far: ${allEpisodes.length}`);
+
+                        // Check if there's a next page
+                        if (data.next) {
+                            page++;
+                        } else {
+                            console.log(`[loadAllEpisodes] Page ${page} - No more pages (next is null)`);
+                            hasMore = false;
+                        }
+                    } else {
+                        console.log(`[loadAllEpisodes] Page ${page} - No more episodes (data:`, data, ')');
+                        hasMore = false;
+                    }
+                }
+
+                episodesLoaded = true;
+                loadingDiv.style.display = 'none';
+                console.log(`[loadAllEpisodes] Finished loading. Total episodes: ${allEpisodes.length}`);
+                console.log(`[loadAllEpisodes] Sample episodes with airdate:`,
+                    allEpisodes.filter(e => e.airdate).slice(0, 5).map(e => ({
+                        name: e.name,
+                        airdate: e.airdate,
+                        season: e.season,
+                        episode_number: e.episode_number
+                    })));
+                return allEpisodes;
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                console.error('[loadAllEpisodes] Error loading episodes:', error);
+                console.error('[loadAllEpisodes] Error stack:', error.stack);
+                // Reset the cache so it can retry
+                episodesLoaded = false;
+                allEpisodes = [];
+                showError('Failed to load episodes. Please check your internet connection and try again.');
+                return [];
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function calculateDateDifference(date1, date2) {
+            const diffTime = Math.abs(date1 - date2);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 0) return 'on the same day';
+            if (diffDays === 1) return '1 day';
+            if (diffDays < 30) return `${diffDays} days`;
+            if (diffDays < 365) {
+                const months = Math.floor(diffDays / 30);
+                return `${months} month${months > 1 ? 's' : ''}`;
+            }
+            const years = Math.floor(diffDays / 365);
+            return `${years} year${years > 1 ? 's' : ''}`;
+        }
+
+        function findClosestEpisode(birthDate, episodes) {
+            console.log('[findClosestEpisode] Starting search...');
+            console.log('[findClosestEpisode] Birth date:', birthDate);
+            console.log('[findClosestEpisode] Birth date ISO:', birthDate.toISOString());
+            console.log('[findClosestEpisode] Episodes array length:', episodes?.length);
+
+            if (!episodes || episodes.length === 0) {
+                console.warn('[findClosestEpisode] No episodes provided or empty array');
+                return null;
+            }
+
+            let closestEpisode = null;
+            let smallestDifference = Infinity;
+            let episodesWithDates = 0;
+            let episodesWithoutDates = 0;
+
+            episodes.forEach((episode, index) => {
+                if (!episode.airdate) {
+                    episodesWithoutDates++;
+                    if (index < 5) {
+                        console.log(`[findClosestEpisode] Episode ${index} has no airdate:`, episode);
+                    }
+                    return;
+                }
+
+                episodesWithDates++;
+                const episodeDate = new Date(episode.airdate);
+
+                if (isNaN(episodeDate.getTime())) {
+                    console.warn(`[findClosestEpisode] Invalid date for episode ${index}:`, episode.airdate, episode);
+                    return;
+                }
+
+                const difference = Math.abs(birthDate - episodeDate);
+
+                if (index < 5) {
+                    console.log(`[findClosestEpisode] Episode ${index}:`, {
+                        name: episode.name,
+                        airdate: episode.airdate,
+                        parsed_date: episodeDate.toISOString(),
+                        difference_days: Math.floor(difference / (1000 * 60 * 60 * 24))
+                    });
+                }
+
+                if (difference < smallestDifference) {
+                    smallestDifference = difference;
+                    closestEpisode = episode;
+                    console.log(`[findClosestEpisode] New closest episode found:`, {
+                        name: episode.name,
+                        airdate: episode.airdate,
+                        difference_days: Math.floor(difference / (1000 * 60 * 60 * 24))
+                    });
+                }
+            });
+
+            console.log(`[findClosestEpisode] Episodes with dates: ${episodesWithDates}, without dates: ${episodesWithoutDates}`);
+            console.log('[findClosestEpisode] Closest episode:', closestEpisode);
+            console.log('[findClosestEpisode] Smallest difference (ms):', smallestDifference);
+            console.log('[findClosestEpisode] Smallest difference (days):', Math.floor(smallestDifference / (1000 * 60 * 60 * 24)));
+
+            return closestEpisode;
+        }
+
+        function displayEpisode(episode, birthDate) {
+            const resultDiv = document.getElementById('episode-result');
+
+            const episodeDate = new Date(episode.airdate);
+            const isBefore = episodeDate < birthDate;
+            const difference = calculateDateDifference(birthDate, episodeDate);
+
+            let imageHtml = '';
+            if (episode.image_path) {
+                const imageUrl = episode.image_path.startsWith('http')
+                    ? episode.image_path
+                    : `https://cdn.thesimpsonsapi.com/1280${episode.image_path}`;
+                imageHtml = `<img src="${imageUrl}" alt="${episode.name}" class="episode-image" onerror="this.style.display='none'">`;
+            }
+
+            resultDiv.innerHTML = `
+                <div class="episode-card">
+                    ${imageHtml}
+                    <h2 class="episode-title">${episode.name || 'Untitled Episode'}</h2>
+                    
+                    <div class="episode-info">
+                        <div class="info-item">
+                            <div class="info-label">Air Date</div>
+                            <div class="info-value">${formatDate(episode.airdate)}</div>
+                        </div>
+                        ${episode.season ? `
+                        <div class="info-item">
+                            <div class="info-label">Season</div>
+                            <div class="info-value">${episode.season}</div>
+                        </div>
+                        ` : ''}
+                        ${episode.episode_number ? `
+                        <div class="info-item">
+                            <div class="info-label">Episode Number</div>
+                            <div class="info-value">${episode.episode_number}</div>
+                        </div>
+                        ` : ''}
+                        ${episode.runtime ? `
+                        <div class="info-item">
+                            <div class="info-label">Runtime</div>
+                            <div class="info-value">${episode.runtime} min</div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="date-difference">
+                        This episode aired ${isBefore ? 'before' : 'after'} your birth ${difference}${isBefore ? ' earlier' : ' later'}.
+                    </div>
+
+                    ${episode.synopsis ? `
+                    <div class="episode-synopsis">
+                        <strong>Synopsis:</strong><br>
+                        ${episode.synopsis}
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function findEpisode() {
+            console.log('[findEpisode] ========== Starting findEpisode ==========');
+            const birthdateInput = document.getElementById('birthdate');
+            const findBtn = document.getElementById('findBtn');
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('episode-result');
+
+            errorDiv.style.display = 'none';
+            resultDiv.innerHTML = '';
+
+            console.log('[findEpisode] Birthdate input value:', birthdateInput.value);
+
+            if (!birthdateInput.value) {
+                console.warn('[findEpisode] No birthdate entered');
+                showError('Please enter your date of birth.');
+                return;
+            }
+
+            const birthDate = new Date(birthdateInput.value);
+            console.log('[findEpisode] Parsed birth date:', birthDate);
+            console.log('[findEpisode] Birth date ISO:', birthDate.toISOString());
+            console.log('[findEpisode] Birth date valid:', !isNaN(birthDate.getTime()));
+
+            if (isNaN(birthDate.getTime())) {
+                console.error('[findEpisode] Invalid date parsed from input');
+                showError('Invalid date format. Please enter a valid date.');
+                return;
+            }
+
+            if (birthDate > new Date()) {
+                console.warn('[findEpisode] Birth date is in the future');
+                showError('Please enter a valid date of birth (not in the future).');
+                return;
+            }
+
+            findBtn.disabled = true;
+            findBtn.textContent = 'Loading...';
+
+            try {
+                // Load episodes if not already loaded
+                console.log('[findEpisode] Loading episodes...');
+                const episodes = await loadAllEpisodes();
+                console.log('[findEpisode] Episodes loaded. Count:', episodes.length);
+
+                if (episodes.length === 0) {
+                    console.error('[findEpisode] No episodes loaded from API');
+                    showError('No episodes found. Please try again later.');
+                    return;
+                }
+
+                console.log('[findEpisode] Finding closest episode...');
+                const closestEpisode = findClosestEpisode(birthDate, episodes);
+
+                if (!closestEpisode) {
+                    console.error('[findEpisode] No closest episode found');
+                    showError('Could not find a matching episode.');
+                    return;
+                }
+
+                console.log('[findEpisode] Displaying episode:', closestEpisode);
+                displayEpisode(closestEpisode, birthDate);
+            } catch (error) {
+                console.error('[findEpisode] Exception caught:', error);
+                console.error('[findEpisode] Error stack:', error.stack);
+                showError('An error occurred while finding your episode. Please try again.');
+            } finally {
+                findBtn.disabled = false;
+                findBtn.textContent = 'Find Episode';
+                console.log('[findEpisode] ========== Finished findEpisode ==========');
+            }
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('birthdate').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                findEpisode();
+            }
+        });
+
+        // Preload episodes in the background
+        console.log('[Init] Page loaded, starting background episode preload...');
+        loadAllEpisodes().then(episodes => {
+            console.log('[Init] Background preload complete. Episodes available:', episodes.length);
+        }).catch(error => {
+            console.error('[Init] Background preload failed:', error);
+        });
+    </script>
+</body>
+
+</html>
